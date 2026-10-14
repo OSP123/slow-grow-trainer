@@ -1440,3 +1440,13 @@ Tasks:
 
 Follow-ups:
 - None for this change.
+
+Date: 2026-10-14 (Grimdark Palette, whole War Effort page)
+Tasks:
+- The first palette pass only covered the new panels; the rest of the War Effort page still used bright hard-coded colours. Applied one rule across Dashboard and TacticalSectorMap: text, headings, banners and borders use theme tokens; faction colours remain only on map data (globe markers, tactical sector shapes, influence bar fills).
+- Converted: the current-mission card (blue/red gradient and glow), the Sector-Wide Alert (purple, amber rules text), the round-5 critical alert, globe tooltip text, the selected war zone's heading, warlord block and report names, and the tactical map's header glow, sector labels, telemetry panel and theatre warfare log. Sector outlines are drawn at reduced opacity. SVG text uses `style.fill` because SVG attributes don't resolve CSS variables.
+- Left as is: the lore terminal block (deliberate green/red CRT styling) and the globe markers.
+- 147 tests passing, type check passing, no new lint issues.
+
+Follow-ups:
+- None for this change.

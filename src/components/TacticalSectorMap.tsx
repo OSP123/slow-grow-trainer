@@ -274,11 +274,10 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
       <div style={{
         padding: '8px 12px',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px',
-        color: theatre.color, fontSize: 'clamp(0.55rem, 1.8vw, 0.75rem)', letterSpacing: '1.5px',
-        borderBottom: `1px solid ${theatre.color}50`,
+        color: 'var(--theme-accent)', fontSize: 'clamp(0.55rem, 1.8vw, 0.75rem)', letterSpacing: '1.5px',
+        borderBottom: '1px solid var(--theme-border)',
         background: 'rgba(0,0,0,0.7)',
         position: 'relative', zIndex: 5,
-        textShadow: `0 0 8px ${theatre.color}`
       }}>
         <span>AUSPEX TACTICAL DISPLAY // {theatre.name.toUpperCase()}</span>
         <span style={{ opacity: 0.8, animation: 'pulseGlow 2s infinite' }}>● ACTIVE WAR ZONE (5 ROUNDS)</span>
@@ -339,6 +338,7 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
                 fill={control.color}
                 fillOpacity={isSelected ? 0.45 : 0.2}
                 stroke={isSelected ? '#ffffff' : control.color}
+                strokeOpacity={isSelected ? 0.9 : 0.5}
                 strokeWidth={isSelected ? 3 : 1.5}
                 filter="url(#sectorGlow)"
                 style={{ transition: 'all 0.2s ease' }}
@@ -362,21 +362,21 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
               )}
 
               {/* Round / Points label */}
-              <text x={sec.cx} y={sec.cy - 10} fill={control.color} fontSize="9"
+              <text x={sec.cx} y={sec.cy - 10} fontSize="9"
                     textAnchor="middle" letterSpacing="1.5" fontWeight="bold"
-                    style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}>
+                    style={{ fill: 'var(--theme-fg-muted)', textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}>
                 RND {sec.id + 1} // {sec.pointsLevel} PTS
               </text>
               {/* Sector name */}
-              <text x={sec.cx} y={sec.cy + 5} fill="#ffffff" fontSize="12" fontWeight="bold"
+              <text x={sec.cx} y={sec.cy + 5} fontSize="12" fontWeight="bold"
                     textAnchor="middle" letterSpacing="0.5"
-                    style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}>
+                    style={{ fill: 'var(--theme-fg)', textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}>
                 {sec.name}
               </text>
               {/* Controlling faction */}
-              <text x={sec.cx} y={sec.cy + 19} fill={control.color} fontSize="9"
+              <text x={sec.cx} y={sec.cy + 19} fontSize="9"
                     textAnchor="middle" opacity={0.9} fontWeight="bold"
-                    style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}>
+                    style={{ fill: 'var(--theme-fg-muted)', textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}>
                 {control.faction || 'NEUTRAL'}
               </text>
             </g>
@@ -388,28 +388,28 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
       {activeSector ? (
         <div style={{
           padding: '12px 16px',
-          borderTop: `1px solid ${activeSector.control.color}`,
+          borderTop: '1px solid var(--theme-border)',
           background: 'rgba(11,15,25,0.95)',
-          color: '#ffffff', fontSize: 'clamp(0.7rem, 2.5vw, 0.85rem)',
+          color: 'var(--theme-fg)', fontSize: 'clamp(0.7rem, 2.5vw, 0.85rem)',
           position: 'relative', zIndex: 5,
           display: 'flex', flexWrap: 'wrap', gap: '6px 20px', alignItems: 'baseline',
           boxShadow: '0 -4px 15px rgba(0,0,0,0.5)'
         }}>
-          <span style={{ color: activeSector.control.color, fontWeight: 'bold', fontSize: '0.95rem' }}>
+          <span style={{ color: 'var(--theme-accent)', fontWeight: 'bold', fontSize: '0.95rem' }}>
             RND {activeSector.sector.id + 1} — {activeSector.sector.name.toUpperCase()} ({activeSector.sector.pointsLevel} PTS)
           </span>
           <span>
-            <span style={{ color: '#94a3b8' }}>DOMINANCE: </span>
-            <span style={{ color: activeSector.control.color, fontWeight: 'bold' }}>{activeSector.control.status}</span>
+            <span style={{ color: 'var(--theme-fg-muted)' }}>DOMINANCE: </span>
+            <span style={{ color: 'var(--theme-fg)', fontWeight: 'bold' }}>{activeSector.control.status}</span>
           </span>
           <span>
-            <span style={{ color: '#94a3b8' }}>FORCES DEPLOYED: </span>
+            <span style={{ color: 'var(--theme-fg-muted)' }}>FORCES DEPLOYED: </span>
             {activeSector.control.count} Commander(s)
           </span>
           {activeSector.control.commanders.length > 0 && (
             <div style={{ width: '100%', paddingTop: '6px', borderTop: '1px dashed rgba(255,255,255,0.15)', display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
               {activeSector.control.commanders.map((c: any) => (
-                <Link to={`/profile/${c.id}`} key={c.id} style={{ textDecoration: 'none', fontSize: '0.8rem', color: '#e2e8f0', background: 'rgba(255,255,255,0.05)', padding: '2px 8px', borderRadius: '4px', borderLeft: `3px solid ${getFactionColor(c.army_faction)}`, cursor: 'pointer' }}>
+                <Link to={`/profile/${c.id}`} key={c.id} style={{ textDecoration: 'none', fontSize: '0.8rem', color: 'var(--theme-fg)', background: 'rgba(255,255,255,0.05)', padding: '2px 8px', borderRadius: '4px', borderLeft: '3px solid var(--theme-border-accent)', cursor: 'pointer' }}>
                   ▸ {formatCommanderWithDiscord(c)} ({c.army_faction})
                 </Link>
               ))}
@@ -419,7 +419,7 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
       ) : (
         <div style={{
           padding: '12px 16px', textAlign: 'center',
-          color: '#94a3b8', fontSize: 'clamp(0.65rem, 2vw, 0.8rem)',
+          color: 'var(--theme-fg-muted)', fontSize: 'clamp(0.65rem, 2vw, 0.8rem)',
           borderTop: `1px solid ${theatre.color}30`,
           background: 'rgba(11,15,25,0.8)',
           position: 'relative', zIndex: 5, letterSpacing: '1px'
@@ -431,21 +431,21 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
       {/* Active Deployments & Matchups Roster */}
       <div style={{
         padding: '12px 16px',
-        borderTop: `1px solid ${theatre.color || '#3b82f6'}40`,
+        borderTop: '1px solid var(--theme-border)',
         background: 'rgba(7,10,18,0.95)',
-        color: '#ffffff',
+        color: 'var(--theme-fg)',
         position: 'relative', zIndex: 5
       }}>
-        <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: theatre.color || '#3b82f6', letterSpacing: '1.5px', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--theme-accent)', letterSpacing: '1.5px', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span>ACTIVE DEPLOYMENTS & MATCHUPS</span>
-          <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontWeight: 'normal' }}>// THEATRE WARFARE LOG</span>
+          <span style={{ fontSize: '0.7rem', color: 'var(--theme-fg-muted)', fontWeight: 'normal' }}>// THEATRE WARFARE LOG</span>
         </div>
 
         {deployedCommanders.length > 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {['Imperium', 'Chaos', 'Xenos'].map((alliance) => {
               const group = deployedCommanders.filter((c: any) => getGrandAlliance(c.army_faction) === alliance);
-              const headerColor = '#cbd5e1';
+              const headerColor = 'var(--theme-accent)';
               const headerLabel = alliance === 'Imperium' ? 'Imperial Forces' : `${alliance} Forces`;
 
               return (
@@ -476,7 +476,7 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
                             padding: '8px 10px',
                             background: 'rgba(255,255,255,0.03)',
                             border: '1px solid rgba(255,255,255,0.1)',
-                            borderLeft: `4px solid ${getFactionColor(c.army_faction)}`,
+                            borderLeft: '4px solid var(--theme-border-accent)',
                             borderRadius: '4px',
                             display: 'flex', flexDirection: 'column', gap: '4px',
                             textDecoration: 'none',
@@ -484,10 +484,10 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
                             cursor: 'pointer'
                           }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                              <span style={{ fontWeight: 'bold', fontSize: '0.85rem', color: '#f8fafc' }}>{formatCommanderWithDiscord(c)}</span>
-                              <span style={{ fontSize: '0.7rem', color: getFactionColor(c.army_faction) }}>{c.army_faction}</span>
+                              <span style={{ fontWeight: 'bold', fontSize: '0.85rem', color: 'var(--theme-fg)' }}>{formatCommanderWithDiscord(c)}</span>
+                              <span style={{ fontSize: '0.7rem', color: 'var(--theme-fg-muted)' }}>{c.army_faction}</span>
                             </div>
-                            <div style={{ fontSize: '0.75rem', color: activeMatch ? '#fbbf24' : '#64748b', fontWeight: activeMatch ? 'bold' : 'normal' }}>
+                            <div style={{ fontSize: '0.75rem', color: activeMatch ? 'var(--theme-fg)' : 'var(--theme-fg-muted)', fontWeight: activeMatch ? 'bold' : 'normal' }}>
                               {opponentText}
                             </div>
                           </Link>
@@ -495,7 +495,7 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
                       })}
                     </div>
                   ) : (
-                    <div style={{ fontSize: '0.7rem', color: '#64748b', fontStyle: 'italic' }}>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--theme-fg-muted)', fontStyle: 'italic' }}>
                       No {alliance} forces currently stationed in this sector.
                     </div>
                   )}
@@ -504,7 +504,7 @@ export default function TacticalSectorMap({ theatre, commanders, matchups }: Tac
             })}
           </div>
         ) : (
-          <div style={{ fontSize: '0.8rem', color: '#64748b', fontStyle: 'italic' }}>
+          <div style={{ fontSize: '0.8rem', color: 'var(--theme-fg-muted)', fontStyle: 'italic' }}>
             No commanders currently stationed in this sector.
           </div>
         )}

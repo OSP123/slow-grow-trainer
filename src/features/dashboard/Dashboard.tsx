@@ -427,22 +427,22 @@ export default function Dashboard() {
       {myActiveMatchup && opp && (
         <div className="card" style={{
           padding: '1.25rem 1.5rem',
-          background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(239, 68, 68, 0.15))',
-          border: '2px solid #3b82f6',
-          boxShadow: '0 0 20px rgba(59, 130, 246, 0.3)',
+          background: 'var(--theme-bg-secondary)',
+          border: '1px solid var(--theme-border-accent)',
+          boxShadow: 'var(--theme-shadow)',
           display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem'
         }}>
           <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: '#3b82f6', letterSpacing: '2px', marginBottom: '4px' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--theme-accent)', letterSpacing: '2px', marginBottom: '4px' }}>
               YOUR CURRENT CAMPAIGN MISSION
             </div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--theme-fg)', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span>VS {formatCommanderWithDiscord(opp)}</span>
-              <span style={{ fontSize: '0.85rem', color: getFactionColor(opp.army_faction), background: 'rgba(0,0,0,0.5)', padding: '2px 8px', borderRadius: '4px' }}>{opp.army_faction || 'Enemy Faction'}</span>
+              <span style={{ fontSize: '0.85rem', color: 'var(--theme-fg-muted)', background: 'rgba(0,0,0,0.5)', padding: '2px 8px', borderRadius: '4px' }}>{opp.army_faction || 'Enemy Faction'}</span>
             </div>
             {myActiveMatchup.theatre_name && (
-              <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '4px' }}>
-                Assigned War Zone: <strong style={{ color: '#e2e8f0' }}>{myActiveMatchup.theatre_name}</strong>
+              <div style={{ fontSize: '0.85rem', color: 'var(--theme-fg-muted)', marginTop: '4px' }}>
+                Assigned War Zone: <strong style={{ color: 'var(--theme-fg)' }}>{myActiveMatchup.theatre_name}</strong>
               </div>
             )}
           </div>
@@ -453,12 +453,12 @@ export default function Dashboard() {
       )}
       
       {campaignState && campaignState.current_month === 5 && (
-        <div style={{ padding: '1.5rem', background: 'linear-gradient(to right, rgba(239, 68, 68, 0.3), transparent)', borderLeft: '4px solid #ef4444', borderRadius: '4px', border: '1px solid #ef4444', animation: 'pulse 2s infinite' }}>
+        <div style={{ padding: '1.5rem', background: 'var(--theme-bg-secondary)', border: '1px solid var(--theme-border-accent)', borderLeft: '4px solid var(--theme-accent)', borderRadius: '4px', animation: 'pulse 2s infinite' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-            <span style={{ color: '#ef4444', fontSize: '1.5rem' }}>⚠️</span>
-            <h3 style={{ margin: 0, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '2px' }}>CRITICAL ALERT // SYSTEM DEFENSES COLLAPSING</h3>
+            <span style={{ color: 'var(--theme-accent)', fontSize: '1.5rem' }}>⚠️</span>
+            <h3 style={{ margin: 0, color: 'var(--theme-accent)', textTransform: 'uppercase', letterSpacing: '2px' }}>CRITICAL ALERT // SYSTEM DEFENSES COLLAPSING</h3>
           </div>
-          <p style={{ color: '#fff', fontSize: '1.1rem', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ color: 'var(--theme-fg)', fontSize: '1.1rem', margin: 0, lineHeight: 1.5 }}>
             Vespera Promethium supply lines have been permanently severed. Planetary fuel reserves are depleted. Elite relief fleets are ordered to abandon surface operations. Mass evacuation protocols initiated. All functional assets must immediately reallocate to Segmentum Sector Hive World: Armageddon. God-Emperor protect us.
           </p>
         </div>
@@ -491,17 +491,17 @@ export default function Dashboard() {
       )}
 
       {activeEvents.filter(e => !e.theatre_name).map(evt => (
-        <div key={evt.id} style={{ padding: '1.5rem', background: 'linear-gradient(to right, rgba(168, 85, 247, 0.2), transparent)', borderLeft: '4px solid #a855f7', borderRadius: '4px', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
+        <div key={evt.id} style={{ padding: '1.5rem', background: 'var(--theme-bg-secondary)', border: '1px solid var(--theme-border)', borderLeft: '4px solid var(--theme-accent)', borderRadius: '4px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-            <span style={{ color: '#a855f7', fontSize: '1.5rem' }}>⚠️</span>
-            <h3 style={{ margin: 0, color: '#a855f7', textTransform: 'uppercase', letterSpacing: '2px' }}>Sector-Wide Alert: {evt.title}</h3>
+            <span style={{ color: 'var(--theme-accent)', fontSize: '1.5rem' }}>⚠️</span>
+            <h3 style={{ margin: 0, color: 'var(--theme-accent)', textTransform: 'uppercase', letterSpacing: '2px' }}>Sector-Wide Alert: {evt.title}</h3>
           </div>
-          <p style={{ color: '#fff', fontSize: '1.1rem', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ color: 'var(--theme-fg)', fontSize: '1.1rem', margin: 0, lineHeight: 1.5 }}>
             {evt.description}
           </p>
           {evt.rules_text && (
-            <p style={{ color: '#f59e0b', fontSize: '1rem', margin: '0.75rem 0 0', lineHeight: 1.5 }}>
-              <strong>Rules in force:</strong> {evt.rules_text}
+            <p style={{ color: 'var(--theme-fg-muted)', fontSize: '1rem', margin: '0.75rem 0 0', lineHeight: 1.5 }}>
+              <strong style={{ color: 'var(--theme-fg)' }}>Rules in force:</strong> {evt.rules_text}
             </p>
           )}
         </div>
@@ -637,10 +637,10 @@ export default function Dashboard() {
                     pointerEvents: 'none',
                     boxShadow: `0 4px 15px rgba(0,0,0,0.5), 0 0 10px ${d.color}40`
                   }}>
-                    <strong style={{ color: d.color, display: 'block', marginBottom: '8px', fontSize: '1.2em', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '4px' }}>
+                    <strong style={{ color: 'var(--theme-accent)', display: 'block', marginBottom: '8px', fontSize: '1.2em', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '4px' }}>
                       {d.name}
                     </strong>
-                    <i style={{ color: '#aaa', fontSize: '0.85em', maxWidth: '250px', display: 'block', whiteSpace: 'normal', marginBottom: '12px' }}>
+                    <i style={{ color: 'var(--theme-fg-muted)', fontSize: '0.85em', maxWidth: '250px', display: 'block', whiteSpace: 'normal', marginBottom: '12px' }}>
                       "{d.narrative}"
                     </i>
                     {d.warlord ? (
@@ -650,36 +650,36 @@ export default function Dashboard() {
                             <img src={d.avatar} alt="" style={{ width: '50px', height: '50px', borderRadius: '4px', border: `1px solid ${d.color}`, objectFit: 'cover' }} />
                           )}
                           <div>
-                            <span style={{ color: '#ccc', display: 'block', marginBottom: '2px', fontSize: '0.8em', textTransform: 'uppercase', letterSpacing: '1px' }}>Warlord</span>
-                            <strong style={{ color: '#fff', display: 'block', marginBottom: '4px', fontSize: '1.1em' }}>{d.warlord}</strong>
-                            <span style={{ color: d.color, display: 'block', marginBottom: '4px', fontSize: '0.9em', fontWeight: 'bold' }}>{d.controllingFaction}</span>
+                            <span style={{ color: 'var(--theme-fg-muted)', display: 'block', marginBottom: '2px', fontSize: '0.8em', textTransform: 'uppercase', letterSpacing: '1px' }}>Warlord</span>
+                            <strong style={{ color: 'var(--theme-fg)', display: 'block', marginBottom: '4px', fontSize: '1.1em' }}>{d.warlord}</strong>
+                            <span style={{ color: 'var(--theme-fg-muted)', display: 'block', marginBottom: '4px', fontSize: '0.9em', fontWeight: 'bold' }}>{d.controllingFaction}</span>
                           </div>
                         </div>
                         {d.lore && (
-                          <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.1)', color: '#999', fontSize: '0.85em', fontStyle: 'italic', maxWidth: '250px', whiteSpace: 'normal' }}>
+                          <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.1)', color: 'var(--theme-fg-muted)', fontSize: '0.85em', fontStyle: 'italic', maxWidth: '250px', whiteSpace: 'normal' }}>
                             "{d.lore.substring(0, 100)}{d.lore.length > 100 ? '...' : ''}"
                           </div>
                         )}
                         {(d.p1Lore || d.p2Lore) && (
                           <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.2)', maxWidth: '280px', whiteSpace: 'normal', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            <strong style={{ color: '#fff', fontSize: '0.85em', textTransform: 'uppercase', letterSpacing: '1px' }}>Battle Reports</strong>
+                            <strong style={{ color: 'var(--theme-fg)', fontSize: '0.85em', textTransform: 'uppercase', letterSpacing: '1px' }}>Battle Reports</strong>
                             {d.p1Lore && (
                               <div style={{ fontSize: '0.85em' }}>
-                                <strong style={{ color: d.winnerId === d.p1Id ? d.color : '#999' }}>{d.p1Name}:</strong>{' '}
-                                <i style={{ color: '#ccc' }}>"{d.p1Lore.substring(0, 120)}{d.p1Lore.length > 120 ? '...' : ''}"</i>
+                                <strong style={{ color: d.winnerId === d.p1Id ? 'var(--theme-fg)' : 'var(--theme-fg-muted)' }}>{d.p1Name}:</strong>{' '}
+                                <i style={{ color: 'var(--theme-fg-muted)' }}>"{d.p1Lore.substring(0, 120)}{d.p1Lore.length > 120 ? '...' : ''}"</i>
                               </div>
                             )}
                             {d.p2Lore && (
                               <div style={{ fontSize: '0.85em' }}>
-                                <strong style={{ color: d.winnerId === d.p2Id ? d.color : '#999' }}>{d.p2Name}:</strong>{' '}
-                                <i style={{ color: '#ccc' }}>"{d.p2Lore.substring(0, 120)}{d.p2Lore.length > 120 ? '...' : ''}"</i>
+                                <strong style={{ color: d.winnerId === d.p2Id ? 'var(--theme-fg)' : 'var(--theme-fg-muted)' }}>{d.p2Name}:</strong>{' '}
+                                <i style={{ color: 'var(--theme-fg-muted)' }}>"{d.p2Lore.substring(0, 120)}{d.p2Lore.length > 120 ? '...' : ''}"</i>
                               </div>
                             )}
                           </div>
                         )}
                       </div>
                     ) : (
-                      <span style={{ color: '#ccc', display: 'block', fontStyle: 'italic' }}>Core staging area. No direct warlord control.</span>
+                      <span style={{ color: 'var(--theme-fg-muted)', display: 'block', fontStyle: 'italic' }}>Core staging area. No direct warlord control.</span>
                     )}
                   </div>
                 </div>
@@ -693,9 +693,9 @@ export default function Dashboard() {
 
       {/* Territory Detail Panel below Globe */}
       {selectedTheatre && (
-        <div className="card" style={{ marginTop: '0rem', borderTop: `4px solid ${selectedTheatre.color}` }} id="territory-details">
+        <div className="card" style={{ marginTop: '0rem', borderTop: '4px solid var(--theme-border-accent)' }} id="territory-details">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h2 style={{ fontSize: '2.5rem', color: selectedTheatre.color, margin: 0, textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>{selectedTheatre.name}</h2>
+            <h2 style={{ fontSize: '2.5rem', color: 'var(--theme-accent)', margin: 0, textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>{selectedTheatre.name}</h2>
             <button onClick={() => setSelectedTheatre(null)} className="btn secondary" style={{ padding: '0.5rem 1rem' }}>Close Dashboard</button>
           </div>
           
@@ -716,7 +716,7 @@ export default function Dashboard() {
 
             {/* Stats side */}
             <div>
-              <p style={{ fontStyle: 'italic', color: '#ccc', marginBottom: '2rem', fontSize: '1.1rem', lineHeight: 1.6 }}>"{selectedTheatre.narrative}"</p>
+              <p style={{ fontStyle: 'italic', color: 'var(--theme-fg-muted)', marginBottom: '2rem', fontSize: '1.1rem', lineHeight: 1.6 }}>"{selectedTheatre.narrative}"</p>
               
               {/* Share of influence per faction, from `territories` db data */}
               {(() => {
@@ -753,39 +753,39 @@ export default function Dashboard() {
               {/* Battle Reports for the chosen area */}
               {selectedTheatre.warlord ? (
                 <>
-                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', border: `1px solid ${selectedTheatre.color}` }}>
+                  <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', border: '1px solid var(--theme-border-accent)' }}>
                     {selectedTheatre.avatar ? (
-                      <img src={selectedTheatre.avatar} alt="Warlord" style={{ width: '64px', height: '64px', borderRadius: '4px', border: `1px solid ${selectedTheatre.color}`, objectFit: 'cover' }} />
+                      <img src={selectedTheatre.avatar} alt="Warlord" style={{ width: '64px', height: '64px', borderRadius: '4px', border: '1px solid var(--theme-border-accent)', objectFit: 'cover' }} />
                     ) : (
-                      <div style={{ width: '64px', height: '64px', borderRadius: '4px', border: `1px solid ${selectedTheatre.color}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Target color={selectedTheatre.color} /></div>
+                      <div style={{ width: '64px', height: '64px', borderRadius: '4px', border: '1px solid var(--theme-border-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--theme-accent)' }}><Target color="currentColor" /></div>
                     )}
                     <div>
-                      <span style={{ color: '#ccc', display: 'block', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Controlling Warlord</span>
-                      <strong style={{ color: '#fff', display: 'block', fontSize: '1.25rem' }}>{selectedTheatre.warlord}</strong>
-                      <span style={{ color: selectedTheatre.color, display: 'block', fontSize: '1rem', fontWeight: 'bold' }}>{selectedTheatre.controllingFaction}</span>
+                      <span style={{ color: 'var(--theme-fg-muted)', display: 'block', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Controlling Warlord</span>
+                      <strong style={{ color: 'var(--theme-fg)', display: 'block', fontSize: '1.25rem' }}>{selectedTheatre.warlord}</strong>
+                      <span style={{ color: 'var(--theme-fg-muted)', display: 'block', fontSize: '1rem', fontWeight: 'bold' }}>{selectedTheatre.controllingFaction}</span>
                     </div>
                   </div>
                   
                   {selectedTheatre.lore && (
-                    <div style={{ marginBottom: '1.5rem', fontStyle: 'italic', color: '#ccc', lineHeight: 1.6, paddingLeft: '1rem', borderLeft: `2px solid ${selectedTheatre.color}` }}>
+                    <div style={{ marginBottom: '1.5rem', fontStyle: 'italic', color: 'var(--theme-fg-muted)', lineHeight: 1.6, paddingLeft: '1rem', borderLeft: '2px solid var(--theme-border-accent)' }}>
                       "{selectedTheatre.lore}"
                     </div>
                   )}
 
                   {(selectedTheatre.p1Lore || selectedTheatre.p2Lore) && (
                     <div>
-                      <h4 style={{ color: '#fff', textTransform: 'uppercase', letterSpacing: '1px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Sector Battle Reports</h4>
+                      <h4 style={{ color: 'var(--theme-fg)', textTransform: 'uppercase', letterSpacing: '1px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', marginBottom: '1rem' }}>Sector Battle Reports</h4>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                         {selectedTheatre.p1Lore && (
                           <div style={{ padding: '1rem', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
-                            <strong style={{ color: selectedTheatre.winnerId === selectedTheatre.p1Id ? selectedTheatre.color : '#999', display: 'block', marginBottom: '0.5rem' }}>{selectedTheatre.p1Name}</strong>
-                            <div style={{ color: '#ccc', lineHeight: 1.6 }}>"{selectedTheatre.p1Lore}"</div>
+                            <strong style={{ color: selectedTheatre.winnerId === selectedTheatre.p1Id ? 'var(--theme-fg)' : 'var(--theme-fg-muted)', display: 'block', marginBottom: '0.5rem' }}>{selectedTheatre.p1Name}</strong>
+                            <div style={{ color: 'var(--theme-fg-muted)', lineHeight: 1.6 }}>"{selectedTheatre.p1Lore}"</div>
                           </div>
                         )}
                         {selectedTheatre.p2Lore && (
                           <div style={{ padding: '1rem', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
-                            <strong style={{ color: selectedTheatre.winnerId === selectedTheatre.p2Id ? selectedTheatre.color : '#999', display: 'block', marginBottom: '0.5rem' }}>{selectedTheatre.p2Name}</strong>
-                            <div style={{ color: '#ccc', lineHeight: 1.6 }}>"{selectedTheatre.p2Lore}"</div>
+                            <strong style={{ color: selectedTheatre.winnerId === selectedTheatre.p2Id ? 'var(--theme-fg)' : 'var(--theme-fg-muted)', display: 'block', marginBottom: '0.5rem' }}>{selectedTheatre.p2Name}</strong>
+                            <div style={{ color: 'var(--theme-fg-muted)', lineHeight: 1.6 }}>"{selectedTheatre.p2Lore}"</div>
                           </div>
                         )}
                       </div>
@@ -793,7 +793,7 @@ export default function Dashboard() {
                   )}
                 </>
               ) : (
-                <div style={{ color: '#ccc', fontStyle: 'italic', textAlign: 'center', padding: '2rem', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
+                <div style={{ color: 'var(--theme-fg-muted)', fontStyle: 'italic', textAlign: 'center', padding: '2rem', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
                   Core staging area. No direct warlord control established.
                 </div>
               )}
