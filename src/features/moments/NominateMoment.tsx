@@ -80,10 +80,10 @@ export default function NominateMoment({ matchupId, userId, opponentId, opponent
   if (existing === undefined) return null;
 
   const box: React.CSSProperties = {
-    border: '1px solid #eab308', borderRadius: '6px', padding: '1rem', marginBottom: '1.5rem',
-    background: 'linear-gradient(to right, rgba(234, 179, 8, 0.08), transparent)',
+    border: '1px solid var(--theme-border-accent)', borderRadius: '6px', padding: '1rem', marginBottom: '1.5rem',
+    background: 'var(--theme-bg-secondary)',
   };
-  const heading = <div style={{ color: '#eab308', fontWeight: 'bold', marginBottom: '0.35rem' }}>★ Legendary Moment</div>;
+  const heading = <div style={{ color: 'var(--theme-accent)', fontWeight: 'bold', marginBottom: '0.35rem' }}>★ Legendary Moment</div>;
 
   if (existing) {
     return (

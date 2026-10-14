@@ -1431,3 +1431,12 @@ Tasks:
 
 Follow-ups:
 - Applied both migrations (verified live: 31 award rows, territory scores match the test run).
+
+Date: 2026-10-14 (Grimdark Palette)
+Tasks:
+- Replaced the bright text colours added to the War Effort page with the app's theme tokens, so each page follows the viewer's faction theme. Territory Influence labels and the controller line now use theme text colours, with faction colour only on a muted bar fill. The deed log's green/blue numbers and faction borders, and Legendary Moments' gold and faction colours, were changed the same way, including on the nomination box and profile section.
+- The Votann Resource Securement card is now shown to every commander (it was Votann-only) and uses the same theme colours. Removed the profile lookup that existed only for that check.
+- 147 tests passing, type check passing, no new lint issues.
+
+Follow-ups:
+- None for this change.

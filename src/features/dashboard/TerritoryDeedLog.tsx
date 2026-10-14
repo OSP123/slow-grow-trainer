@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../supabaseClient';
 import { formatCommanderWithDiscord } from '../../utils/commanderUtils';
-import { getFactionColor } from '../../components/TacticalSectorMap';
 import { METRIC_LABELS } from '../../data/campaignDeeds';
 import { deedsForTerritory, type AwardRow } from './territoryDeeds';
 
@@ -42,7 +41,7 @@ export default function TerritoryDeedLog({ territory }: { territory: string }) {
       ) : (
         <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '320px', overflowY: 'auto' }}>
           {entries.map(e => (
-            <li key={e.key} style={{ fontSize: '0.85rem', lineHeight: 1.4, paddingLeft: '0.6rem', borderLeft: `3px solid ${getFactionColor(e.commander?.army_faction)}` }}>
+            <li key={e.key} style={{ fontSize: '0.85rem', lineHeight: 1.4, paddingLeft: '0.6rem', borderLeft: '3px solid var(--theme-border-accent)' }}>
               <strong>{e.deed}</strong>
               <span style={{ color: 'var(--theme-fg-muted)' }}>
                 {' — '}{formatCommanderWithDiscord(e.commander, 'Unknown commander')}
@@ -51,7 +50,7 @@ export default function TerritoryDeedLog({ territory }: { territory: string }) {
               </span>
               <div style={{ fontSize: '0.75rem' }}>
                 {e.effects.map((f, i) => (
-                  <span key={i} style={{ marginRight: '0.75rem', color: f.delta < 0 ? '#60a5fa' : '#4ade80' }}>
+                  <span key={i} style={{ marginRight: '0.75rem', color: 'var(--theme-fg-muted)' }}>
                     {f.delta > 0 ? '+' : ''}{f.delta} {METRIC_LABELS[f.metric]}
                   </span>
                 ))}

@@ -488,7 +488,7 @@ export default function CommanderProfile() {
 
         {profile.id && (
           <div className="card" style={{ marginTop: '1.5rem' }}>
-            <h3 style={{ margin: '0 0 1rem 0', color: '#eab308' }}>★ Legendary Moments</h3>
+            <h3 style={{ margin: '0 0 1rem 0', color: 'var(--theme-accent)' }}>★ Legendary Moments</h3>
             <LegendaryMomentsList
               honouredId={profile.id}
               emptyText="No Legendary Moments yet. Nominate one from a completed battle on the Battles page."

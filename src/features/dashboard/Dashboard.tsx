@@ -62,7 +62,6 @@ export default function Dashboard() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [campaignState, setCampaignState] = useState<any>(null);
   const [territoryStats, setTerritoryStats] = useState<any[]>([]);
-  const [currentUserFaction, setCurrentUserFaction] = useState<string>('');
   const globeEl = useRef<any>(null);
 
   const [activeTheme, setActiveTheme] = useState(document.body.getAttribute('data-theme') || 'imperium');
@@ -134,8 +133,6 @@ export default function Dashboard() {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
           setCurrentUserId(user.id);
-          const { data: profile } = await supabase.from('profiles').select('army_faction').eq('id', user.id).single();
-          if (profile) setCurrentUserFaction(profile.army_faction);
         }
 
         let matchups: any[] | null = null;
@@ -483,13 +480,13 @@ export default function Dashboard() {
         </div>
       )}
 
-      {currentUserFaction === 'Leagues of Votann' && campaignState && (
-        <div className="card" style={{ marginBottom: '1rem', border: '1px solid #eab308', background: 'linear-gradient(to right, rgba(234, 179, 8, 0.1), transparent)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem' }}>
-            <Factory color="#eab308" />
-            <h3 style={{ color: '#eab308', margin: 0 }}>Votann Resource Securement</h3>
+      {campaignState && (
+        <div className="card" style={{ marginBottom: '1rem', border: '1px solid var(--theme-border-accent)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', color: 'var(--theme-accent)' }}>
+            <Factory color="currentColor" />
+            <h3 style={{ color: 'var(--theme-accent)', margin: 0 }}>Votann Resource Securement</h3>
           </div>
-          <p style={{ margin: 0, color: 'var(--theme-fg)' }}>Raw materials and Promethium extracted: <strong style={{ fontSize: '1.25rem', color: '#eab308' }}>{campaignState.votann_resources_secured} Units</strong></p>
+          <p style={{ margin: 0, color: 'var(--theme-fg)' }}>Raw materials and Promethium extracted: <strong style={{ fontSize: '1.25rem', color: 'var(--theme-fg)' }}>{campaignState.votann_resources_secured} Units</strong></p>
         </div>
       )}
 
@@ -729,7 +726,7 @@ export default function Dashboard() {
                 return (
                   <div style={{ marginBottom: '2rem', padding: '1.5rem', backgroundColor: 'var(--theme-bg)', borderRadius: '8px', border: '1px solid var(--theme-border)' }}>
                     <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--theme-accent)', textTransform: 'uppercase', letterSpacing: '1px' }}>Territory Influence</h3>
-                    <p style={{ margin: '0 0 1rem 0', fontSize: '0.9rem', fontWeight: 'bold', color: controller ? getFactionColor(controller.colorFaction) : '#ccc' }}>
+                    <p style={{ margin: '0 0 1rem 0', fontSize: '0.9rem', fontWeight: 'bold', color: controller ? 'var(--theme-fg)' : 'var(--theme-fg-muted)' }}>
                       {controller ? `Controlled by ${controller.label}` : shares.length ? 'Contested' : 'No faction holds this territory'}
                     </p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -738,11 +735,11 @@ export default function Dashboard() {
                         return (
                           <div key={s.metric}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', marginBottom: '6px', fontWeight: 'bold' }}>
-                              <span style={{ color }}>{s.label}</span>
-                              <span>{s.share}%</span>
+                              <span style={{ color: 'var(--theme-fg)' }}>{s.label}</span>
+                              <span style={{ color: 'var(--theme-fg-muted)' }}>{s.share}%</span>
                             </div>
                             <div style={{ width: '100%', height: '12px', background: 'rgba(0,0,0,0.5)', borderRadius: '6px', overflow: 'hidden' }}>
-                              <div style={{ width: `${s.share}%`, height: '100%', background: color, transition: 'width 0.5s ease-out' }}></div>
+                              <div style={{ width: `${s.share}%`, height: '100%', background: color, filter: 'saturate(0.45) brightness(0.75)', transition: 'width 0.5s ease-out' }}></div>
                             </div>
                           </div>
                         );
@@ -806,7 +803,7 @@ export default function Dashboard() {
       )}
 
       <div className="card">
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', borderBottom: '2px solid var(--theme-border)', paddingBottom: '0.5rem', color: '#eab308' }}>★ Legendary Moments</h2>
+        <h2 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', borderBottom: '2px solid var(--theme-border)', paddingBottom: '0.5rem', color: 'var(--theme-accent)' }}>★ Legendary Moments</h2>
         <LegendaryMomentsList limit={6} emptyText="No Legendary Moments recorded yet. Commanders can nominate one from any completed battle." />
       </div>
 

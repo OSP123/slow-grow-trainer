@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { formatCommanderWithDiscord } from '../../utils/commanderUtils';
-import { getFactionColor } from '../../components/TacticalSectorMap';
 import { baseTheatre } from '../../data/theatres';
 import { fetchApprovedMoments, type LegendaryMoment } from './legendaryMoments';
 
@@ -33,14 +32,13 @@ export default function LegendaryMomentsList({ honouredId, limit, emptyText }: P
   return (
     <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
       {shown.map(m => {
-        const color = getFactionColor(m.honoured?.army_faction);
         const where = baseTheatre(m.matchup?.theatre_name);
         return (
-          <li key={m.id} style={{ borderLeft: `3px solid ${color}`, padding: '0.6rem 0.9rem', background: 'rgba(0,0,0,0.2)', borderRadius: '4px' }}>
+          <li key={m.id} style={{ borderLeft: '3px solid var(--theme-border-accent)', padding: '0.6rem 0.9rem', background: 'rgba(0,0,0,0.2)', borderRadius: '4px' }}>
             <div style={{ fontWeight: 'bold', color: 'var(--theme-fg)' }}>★ {m.title}</div>
             <p style={{ margin: '0.35rem 0', fontStyle: 'italic', color: 'var(--theme-fg-muted)', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{m.description}</p>
             <div style={{ fontSize: '0.75rem', color: 'var(--theme-fg-muted)' }}>
-              <span style={{ color }}>{formatCommanderWithDiscord(m.honoured, 'Unknown commander')}</span>
+              <span style={{ color: 'var(--theme-fg)' }}>{formatCommanderWithDiscord(m.honoured, 'Unknown commander')}</span>
               {m.matchup?.campaign_month ? ` · Round ${m.matchup.campaign_month}` : ''}
               {where ? ` · ${where}` : ''}
             </div>
