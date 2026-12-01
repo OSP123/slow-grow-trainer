@@ -1,37 +1,55 @@
 # Warhammer 40k Slow Grow Trainer
 
-A comprehensive campaign management platform designed to help local gaming groups track hobby progress, matchmaking, and Munitorum Field Manual points throughout an Escalation League.
+A web app for running a local Warhammer 40,000 escalation league: pairings, battle reports, hobby progress, army rosters with 11th Edition Munitorum Field Manual points, and a narrative campaign map driven by what commanders do at the table.
 
-## Core Features
+## Features
 
-- **Hobby Logistics**: Track your Path to Glory spanning from building and painting your Warlord all the way up to a fully assembled 2000-point army.
-- **Dynamic Army Rosters**: Configure your crusade forces using built-in exact-match lookup datasets across all 10th-edition factions.
-- **Matchmaking & VP Tracking**: Record live Command points, temperament, Rules of Engagement ratings, and global Win/Loss metrics across the War Zone. 
-- **Admin Dashboard**: Override deployments, register custom local game-store locations, and seamlessly update the global Munitorum Points unit registry.
+- **War Effort** (`/dashboard`): a globe of the six war zones, a sector map per war zone showing who fought in each round, faction control of each territory, the deeds that shaped it, and approved Legendary Moments.
+- **Battles** (`/battles`): each commander's pairings for the current round, live VP tracking, battle reports with a TL;DR, honour ratings, the round's Battlefield Conditions, and an uncontested claim when an opponent withdraws.
+- **Logistics** (`/logistics`): hobby milestones with photo uploads.
+- **Profile** (`/profile`): commander details and an army roster priced from the unit registry.
+- **Gallery** and **Assessments**: hobby photos and campaign award votes.
+- **Briefing** and **FAQ**: public pages explaining the league and campaign rules.
+- **Admin** (`/admin`): matchmaking, manual pairings and byes, advancing the round, global events, adjudicating battle reports into deeds, approving Legendary Moments, venues, and the unit points registry.
 
-## Initialization & Points Seeding
+## How the campaign map works
 
-This project uses a fully integrated Supabase PostgreSQL backend. Along with the core platform schema migrations, we've populated the entire database with over ~1000 real Warhammer 40k units spanning all major Imperial, Chaos, and Xenos factions. 
+Winning a battle does not move the map. An admin reads each battle report in Report Adjudication and credits the deeds it describes, from the catalogue in `src/data/campaignDeeds.ts`. Each deed is a row in the `campaign_awards` ledger, and the database rebuilds territory scores by replaying that ledger, so awards can be withdrawn and the map recomputes. Control of a territory is each faction's share of its influence (`src/data/territoryInfluence.ts`).
 
-To initialize the application locally with all real-world base point costs already registered:
+Advancing the round in Admin switches on that round's environmental effects (`global_events` with a `campaign_month`) through a database trigger.
 
-1. Connect your instance to a new Supabase Project.
-2. Run the database push protocol:
-   `npx supabase db push`
-3. The migrations pipeline will securely assemble tables and subsequently inject:
-   - `20260420000002_seed_points.sql` (Creates the fundamental data structure)
-   - `20260420000003_update_real_points.sql` (Bridges base points via community Datasheet datasets)
-   - `20260420000004_update_openhammer_points.sql` (Bridges edge cases using OpenHammer historical schemas)
-   - `20260420000005_fuzzy_points_bridge.sql` (Heuristic fuzzy-matching bridge for remaining naming discrepancies)
+War zone names live only in `src/data/theatres.ts`. Import them from there rather than retyping them.
 
-Any obscure units or unmapped items will default neutrally to `0` Points in the live database. The Administrator can modify these directly within the application's Admin Dashboard.
+## Local setup
 
-## Local Setup
+1. Install dependencies: `npm install`
+2. Create `.env.local` with your Supabase project keys:
+   ```
+   VITE_SUPABASE_URL=your_project_url
+   VITE_SUPABASE_ANON_KEY=your_anon_key
+   ```
+3. Start the dev server: `npm run dev`
 
-1. Install module dependencies:
-   `npm install`
-2. Configure `.env.local` with your Supabase keys:
-   `VITE_SUPABASE_URL=your_project_url`
-   `VITE_SUPABASE_ANON_KEY=your_anon_key`
-3. Launch the development server:
-   `npm run dev`
+Other scripts: `npm test` (Vitest), `npm run lint`, `npm run build`.
+
+## Database
+
+The backend is Supabase (Postgres, auth, storage). Schema changes are migrations in `supabase/migrations/`, applied by pasting each new file into the Supabase SQL editor (or `npx supabase db push`). The app is deployed separately, so a migration the code depends on must be applied before the code that needs it goes live.
+
+### Unit points
+
+The `unit_points` registry is priced from the 11th Edition Munitorum Field Manual site, Legends included. When GW updates points, generate a sync migration and apply it:
+
+```
+npm run db:sync-points -- supabase/migrations/<YYYYMMDDHHMMSS>_sync_unit_points.sql
+```
+
+It updates points, model-count tiers and wargear that differ from the site, inserts missing units, and deletes rows the site no longer lists unless a commander's roster still uses that name. It finishes with a report of every change. The site's prices replace any points edited by hand in Admin.
+
+## Deployment
+
+Render builds the static site from `main` on every push (`render.yaml`), with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set in the Render dashboard. Everything in `public/` is served publicly.
+
+## Working notes
+
+`notes.md` is a dated log of every change, including why it was made and which migrations need applying.

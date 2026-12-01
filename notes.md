@@ -1450,3 +1450,16 @@ Tasks:
 
 Follow-ups:
 - None for this change.
+
+Date: 2026-11-30 (Repo Cleanup and Points Sync)
+Tasks:
+- Removed files that should not be in the repo: `typescript` (an accidental terminal session recording), `scratch/`, and the root one-off scripts `move_territory.js`, `migrate_discord_name.sql`, `seed_divergent_units.sql`. They remain in git history.
+- Removed Games Workshop material from `public/`, which the deployed site serves publicly: the saved Munitorum Field Manual pages, the rules and points PDFs, and the text dumps parsed from them. Also removed unused files there (`test-*.html`, an unused gunshot mp3, and the pre-processing `Inquisitor-lore-slow-grow.m4a`; the vox-cast version the timeline plays is kept). Dropped the old PDF parsing scripts and the dependencies only they used (pdf2json, pdf-parse, puppeteer, dotenv); cheerio moved to devDependencies.
+- New `scripts/sync_mfm_points.mjs` (`npm run db:sync-points -- <file>`) generates a migration that syncs `unit_points` with the Munitorum Field Manual site, Legends included: updates changed points/tiers/wargear, inserts missing units (including the Harlequins and Ynnari sections), and deletes rows the site does not list unless a roster uses that name. Ends with a report of every change. Parsing moved from `import_mfm_legends.mjs` into the shared `scripts/mfm.mjs`.
+- Generated `20261130000000_sync_unit_points.sql` from the site (1739 units). Tested on a throwaway Postgres 17: stale points updated, missing units inserted, junk deleted, a roster-referenced row kept, factions not on the site untouched, and a second run changes nothing. Not tested against a copy of live data (no Supabase keys on this machine).
+- Rewrote the README (11th Edition, deed-driven campaign, migrations, points sync, deployment) and removed the `db:seed` scripts that pointed at missing files.
+- 147 tests passing; `useUnitRegistry.test.ts` fails to load without `.env.local` (it does not mock the Supabase client). Lint down from 113 to 109 problems, all pre-existing. Build passing.
+
+Follow-ups:
+- Apply `20261130000000_sync_unit_points.sql` in the Supabase SQL editor and read the report it returns. Points edited by hand in Admin are replaced with the site's.
+- The removed files are still in git history, so they can be recovered but have not been scrubbed.
