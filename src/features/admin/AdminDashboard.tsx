@@ -8,6 +8,7 @@ import ReportAdjudication from './ReportAdjudication';
 import MomentReview from '../moments/MomentReview';
 import { THEATRE_NAMES, buildTheatreName } from '../../data/theatres';
 import { formatCommanderWithDiscord } from '../../utils/commanderUtils';
+import { tallyVotes, type CampaignVote } from './voteTally';
 
 export interface UnitPoint {
   id: string;
@@ -28,14 +29,6 @@ export interface GlobalEvent {
   /** The modifier both players apply at the table. */
   rules_text?: string | null;
   created_at: string;
-}
-
-export interface CampaignVote {
-  id: string;
-  category: string;
-  nominee_id: string;
-  voter_id: string;
-  profiles?: { commander_name: string };
 }
 
 export interface GameStore {
@@ -69,6 +62,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   const [votes, setVotes] = useState<CampaignVote[]>([]);
+  const [votesError, setVotesError] = useState('');
   const [fetchingVotes, setFetchingVotes] = useState(false);
 
   const [campaignState, setCampaignState] = useState<any>(null);
@@ -226,8 +220,16 @@ export default function AdminDashboard() {
 
   const fetchVotes = async () => {
     setFetchingVotes(true);
-    const { data, error } = await supabase.from('campaign_votes').select('*, profiles:profiles!campaign_votes_nominee_id_fkey(commander_name)');
-    if (!error && data) setVotes(data);
+    const { data, error } = await supabase.from('campaign_votes').select(
+      'id, category, nominee_id, voter_id, ' +
+      'nominee:profiles!campaign_votes_nominee_id_fkey(commander_name, is_test_account), ' +
+      'voter:profiles!campaign_votes_voter_id_fkey(is_test_account)'
+    );
+    if (error) setVotesError(error.message);
+    else if (data) {
+      setVotesError('');
+      setVotes(data as unknown as CampaignVote[]);
+    }
     setFetchingVotes(false);
   };
 
@@ -1747,16 +1749,47 @@ export default function AdminDashboard() {
         <h2>Campaign Voting Tallies</h2>
         {fetchingVotes ? (
           <p>Decrypting anonymous voting ledgers...</p>
-        ) : (
-          <div>
-            <p>Total Votes Securely Logged: {votes.length}</p>
-            <ul style={{ marginTop: '1rem', color: 'var(--theme-fg-muted)' }}>
-              {votes.map(v => (
-                <li key={v.id}>Category [{v.category}] nominated: [{v.profiles?.commander_name || v.nominee_id}]</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        ) : votesError ? (
+          <p role="alert" style={{ color: 'var(--theme-accent)' }}>Could not load votes: {votesError}</p>
+        ) : (() => {
+          const tally = tallyVotes(votes);
+          return (
+            <div>
+              <p style={{ color: 'var(--theme-fg-muted)' }}>
+                {tally.counted} vote{tally.counted === 1 ? '' : 's'} from {tally.voters} commander{tally.voters === 1 ? '' : 's'}
+                {tally.excludedTestVotes > 0 && ` (${tally.excludedTestVotes} involving test accounts not counted)`}
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
+                {tally.categories.map(cat => (
+                  <div key={cat.key} data-testid={`tally-${cat.key}`} style={{ border: '1px solid var(--theme-border)', padding: '0.75rem 1rem' }}>
+                    <h3 style={{ margin: 0, fontSize: '1rem' }}>{cat.label}</h3>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--theme-fg-muted)', marginBottom: '0.5rem' }}>
+                      {cat.subtitle} · {cat.total} vote{cat.total === 1 ? '' : 's'}
+                    </div>
+                    <div style={{ fontSize: '0.85rem', marginBottom: '0.75rem' }}>
+                      {cat.leaders.length === 0
+                        ? <span style={{ color: 'var(--theme-fg-muted)' }}>No votes yet</span>
+                        : <strong style={{ color: 'var(--theme-accent)' }}>
+                            {cat.leaders.length > 1 ? 'Tied: ' : 'Leading: '}{cat.leaders.map(l => l.name).join(', ')}
+                          </strong>}
+                    </div>
+                    {cat.nominees.map(n => (
+                      <div key={n.id} style={{ marginBottom: '0.4rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                          <span>{n.name}</span>
+                          <span>{n.count}</span>
+                        </div>
+                        <div style={{ height: '4px', background: 'var(--theme-bg-secondary)' }}>
+                          <div style={{ height: '100%', width: `${(n.count / cat.nominees[0].count) * 100}%`, background: 'var(--theme-accent)', opacity: 0.5 }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

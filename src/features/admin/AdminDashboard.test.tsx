@@ -32,7 +32,7 @@ const mockFromUnlocked = (table: string) => {
   if (table === 'campaign_votes') {
     return {
       select: vi.fn().mockResolvedValue({
-        data: [{ id: 'vote1', category: 'best_painted', profiles: { commander_name: 'Leman Russ' } }],
+        data: [{ id: 'vote1', category: 'best_painted', voter_id: 'v1', nominee_id: 'n1', nominee: { commander_name: 'Leman Russ' } }],
         error: null,
       }),
     };
@@ -118,7 +118,7 @@ describe('AdminDashboard (RBAC)', () => {
       expect(screen.getByText(/Manual Narrative Pairing/i)).toBeInTheDocument();
       expect(screen.getByText(/Munitorum Field Manual/i)).toBeInTheDocument();
       expect(screen.getByText(/Campaign Voting Tallies/i)).toBeInTheDocument();
-      expect(screen.getByText(/Leman Russ/i)).toBeInTheDocument();
+      expect(within(screen.getByTestId('tally-best_painted')).getByText(/Leading: Leman Russ/i)).toBeInTheDocument();
     });
   });
 

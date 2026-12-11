@@ -1474,3 +1474,17 @@ Tasks:
 
 Follow-ups:
 - Apply `20261130010000_recalculate_map_where_clause.sql` in the Supabase SQL editor, then deploy. If a delete still fails, the admin page now shows the actual error.
+
+Date: 2026-12-10 (Campaign Award Voting)
+Tasks:
+- The admin's Campaign Voting Tallies printed one raw line per vote (`Category [best_painted] nominated: [...]`) with no counts. The 30 shown matched the rows returned, so the admin was not hiding votes; whether fewer people voted than expected, or votes were removed with deleted profiles (both foreign keys cascade), can't be told without the live database.
+- The database only blocked voting for the same commander twice in a category, so one commander could vote for everyone in a category, and for themselves. The original intent (2026-04) was one vote per category.
+- New migration `20261210000000_campaign_votes_one_per_category.sql`: copies the votes it removes into `campaign_votes_removed_20261210` (RLS on, no policies, so SQL editor only), removes self-votes, keeps each voter's most recent vote per category, then enforces UNIQUE(voter_id, category) and voter_id <> nominee_id. Adds an UPDATE policy so a voter can change their own vote. Adds `profiles.is_test_account` and sets it for DebugCmd. Ends with a report of what it removed. Tested on a throwaway Postgres 17, including a second run and the RLS on changing votes; not tested against live data.
+- Assessments: loads your own votes and shows your current pick per category; voting again replaces it (upsert on voter_id, category). You and test accounts are left out of the nominee list, which is now sorted by name. Errors are shown.
+- Admin: tallies per category, ranked, with the leader or a tie, and the number of voters. Votes cast by or for a test account are left out and counted separately. Counting is in `src/features/admin/voteTally.ts`; categories are in `src/data/awardCategories.ts`.
+- 160 tests passing (new tally and voting tests); `useUnitRegistry.test.ts` still needs `.env.local`. Lint unchanged, build passing.
+
+Follow-ups:
+- Apply `20261210000000_campaign_votes_one_per_category.sql` in the Supabase SQL editor before deploying: the new code reads `is_test_account`, so the nominee list and tallies fail to load until it is applied. Read the report it returns.
+- Commanders whose extra votes were removed keep only their most recent vote per category; they may want to check it on the Assessments page.
+- Other test accounts can be flagged with `UPDATE public.profiles SET is_test_account = true WHERE commander_name = '...';`.
