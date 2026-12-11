@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import AdminDashboard from './AdminDashboard';
 import { supabase } from '../../supabaseClient';
@@ -376,5 +376,67 @@ describe('AdminDashboard (RBAC)', () => {
       expect(row.needs_reassignment).toBe(true);
       expect(row.status).toBe('scheduled');
     });
+  });
+});
+
+describe('AdminDashboard matchup deletion', () => {
+  const matchupRow = {
+    id: 'm1', p1_id: 'a', p2_id: 'b', campaign_month: 2, theatre_name: 'The Ash Wastes - Nomad Trail',
+    status: 'completed', p1_score: 80, p2_score: 60, game_result: 'p1_win',
+    p1_profile: { commander_name: 'Castellan Vex', army_faction: 'Astra Militarum' },
+    p2_profile: { commander_name: 'Warboss Gutrot', army_faction: 'Orks' },
+  };
+
+  const renderWithDelete = async (deleteResult: { data: unknown; error: unknown }) => {
+    (supabase.auth.getUser as import('vitest').Mock).mockResolvedValue({
+      data: { user: { id: 'admin_123', email: 'admin@example.com' } }
+    });
+    const selectAfterDelete = vi.fn().mockResolvedValue(deleteResult);
+    const eqAfterDelete = vi.fn().mockReturnValue({ select: selectAfterDelete });
+    const matchupDelete = vi.fn().mockReturnValue({ eq: eqAfterDelete });
+    (supabase.from as import('vitest').Mock).mockImplementation((table: string) => {
+      if (table === 'matchups') {
+        return {
+          select: vi.fn().mockReturnValue({ order: vi.fn().mockResolvedValue({ data: [matchupRow], error: null }) }),
+          delete: matchupDelete,
+        };
+      }
+      return mockFromUnlocked(table);
+    });
+
+    render(<AdminDashboard />);
+    const cell = await screen.findByText(/Castellan Vex/i, { selector: 'strong' });
+    const row = cell.closest('tr') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: /^Delete$/i }));
+    return { matchupDelete, eqAfterDelete };
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  });
+
+  it('asks for confirmation and does nothing when cancelled', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { matchupDelete } = await renderWithDelete({ data: [{ id: 'm1' }], error: null });
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/deeds credited from it/i));
+    expect(matchupDelete).not.toHaveBeenCalled();
+  });
+
+  it('shows the database error instead of failing silently', async () => {
+    await renderWithDelete({ data: null, error: { message: 'UPDATE requires a WHERE clause' } });
+    expect(await screen.findByText(/Could not delete matchup: UPDATE requires a WHERE clause/i)).toBeInTheDocument();
+  });
+
+  it('reports a delete that removed no row', async () => {
+    // Row-level security filters a delete it does not allow instead of raising an error.
+    await renderWithDelete({ data: [], error: null });
+    expect(await screen.findByText(/Matchup was not deleted/i)).toBeInTheDocument();
+  });
+
+  it('deletes the matchup by id and confirms it', async () => {
+    const { eqAfterDelete } = await renderWithDelete({ data: [{ id: 'm1' }], error: null });
+    expect(await screen.findByText(/^Matchup deleted\.$/i)).toBeInTheDocument();
+    expect(eqAfterDelete).toHaveBeenCalledWith('id', 'm1');
   });
 });

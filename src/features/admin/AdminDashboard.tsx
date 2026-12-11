@@ -104,6 +104,7 @@ export default function AdminDashboard() {
   const [allMatchups, setAllMatchups] = useState<EditableMatchup[]>([]);
   const [editingMatchup, setEditingMatchup] = useState<EditableMatchup | null>(null);
   const [matchupMessage, setMatchupMessage] = useState('');
+  const [pairingsMessage, setPairingsMessage] = useState('');
 
   // Roster Management
   const [users, setUsers] = useState<any[]>([]);
@@ -552,8 +553,24 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteMatchup = async (matchupId: string) => {
-    const { error } = await supabase.from('matchups').delete().eq('id', matchupId);
-    if (!error) fetchAllMatchups();
+    // Deeds credited from this battle and its Legendary Moments cascade with it.
+    if (!window.confirm(
+      'Delete this matchup? Any deeds credited from it and its Legendary Moments are deleted too, and the campaign map recalculates. This cannot be undone.'
+    )) return;
+
+    setPairingsMessage('');
+    const { data, error } = await supabase.from('matchups').delete().eq('id', matchupId).select('id');
+    if (error) {
+      setPairingsMessage('Could not delete matchup: ' + error.message);
+      return;
+    }
+    // Row-level security filters a delete it does not allow rather than failing it.
+    if (!data || data.length === 0) {
+      setPairingsMessage('Matchup was not deleted. Your account may not have the admin role in the database.');
+      return;
+    }
+    setPairingsMessage('Matchup deleted.');
+    fetchAllMatchups();
   };
 
   const fetchUnitPoints = async () => {
@@ -1488,6 +1505,11 @@ export default function AdminDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <h3 style={{ margin: 0 }}>Active Pairings Overview ({allMatchups.length})</h3>
           </div>
+          {pairingsMessage && (
+            <div role="status" style={{ marginBottom: '1rem', padding: '0.75rem', border: '1px solid var(--theme-accent)', color: 'var(--theme-accent)', fontSize: '0.85rem' }}>
+              {pairingsMessage}
+            </div>
+          )}
           {reassignmentNeeded.length > 0 && (
             <div style={{
               marginBottom: '1rem', padding: '0.75rem 1rem', borderRadius: '6px',

@@ -1463,3 +1463,14 @@ Tasks:
 Follow-ups:
 - Apply `20261130000000_sync_unit_points.sql` in the Supabase SQL editor and read the report it returns. Points edited by hand in Admin are replaced with the site's.
 - The removed files are still in git history, so they can be recovered but have not been scrubbed.
+
+Date: 2026-11-30 (Deleting Matchups from Admin)
+Tasks:
+- Investigated a report that deleting some matches from Active Pairings Overview did nothing. `handleDeleteMatchup` dropped any error and refreshed only on success, so a failed delete looked like a dead button.
+- Likely cause (not confirmed against the live database): deleting a matchup cascades to its `campaign_awards` rows, whose statement trigger runs `recalculate_campaign_map()`. That function resets every territory with an `UPDATE` that has no WHERE clause. Requests through the Supabase API can reject that ("UPDATE requires a WHERE clause", pg-safeupdate) while the SQL editor allows it, which would explain why only matches with credited deeds (rounds 1-3) fail, and why crediting the deeds by migration worked. If so, awarding or withdrawing a deed in Report Adjudication fails the same way.
+- New migration `20261130010000_recalculate_map_where_clause.sql` redefines the function with `WHERE true` on that reset; nothing else changes. Checked on a throwaway Postgres 17 (which does not have safeupdate, so this verifies the function, not the API rejection).
+- Delete now asks for confirmation first, warning that the match's credited deeds and Legendary Moments go with it and the map recalculates. It shows the database error if there is one, and reports a delete that removed no row (row-level security filters a disallowed delete instead of failing it). Messages appear above the pairings table.
+- 151 tests passing (4 new, all failing on the old handler); `useUnitRegistry.test.ts` still needs `.env.local` to load. Lint unchanged, build passing.
+
+Follow-ups:
+- Apply `20261130010000_recalculate_map_where_clause.sql` in the Supabase SQL editor, then deploy. If a delete still fails, the admin page now shows the actual error.
